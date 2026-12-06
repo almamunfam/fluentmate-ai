@@ -108,14 +108,26 @@ The service-role key must **never** appear in browser code.
   `lib/supabase/`, `lib/limits/`, `types/`, `supabase/`
 - `.env.example`, `.gitignore`, and this README
 
+## Phase 03 scope — UI only, mock data only
+
+Phase 03 adds every screen from the PRD as UI only, with hard-coded mock
+data in `lib/mock-data.ts` (labelled "Sample data" in the UI):
+
+- Landing page, auth screens, onboarding (level picker + placement test)
+- Dashboard, AI Speaking UI, Grammar, Vocabulary, Courses + lessons,
+  Pronunciation, Progress, Settings
+- Admin UI (mock only), light / dark theme toggle, mobile bottom bar
+
+Nothing in Phase 03 logs anyone in, calls Supabase or Gemini, writes to a
+database, or enforces a quota. Auth screens show a "Demo only" message.
+Tutor replies and grammar corrections are pre-written mock content.
+
 ## What is NOT built yet
 
-- Student dashboard (Phase 03)
 - Login / registration and auth flows (Phase 04)
 - Database tables / migrations — the 26 tables from PRD v1.5.2 (Phase 04)
 - Gemini AI integration and AI Speaking Partner (Phase 05)
-- Courses, vocabulary, quizzes, pronunciation (Phase 06)
+- Courses, vocabulary, quizzes, pronunciation (Phase 06, real data)
 - Free/Premium quota and billing logic (Phase 07)
-- Admin panel (Phase 03–04)
 
-Do not start Phase 03 until Phase 02 is explicitly approved.
+Do not start Phase 04 until Phase 03 is explicitly approved.
