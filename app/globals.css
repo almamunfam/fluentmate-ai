@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
+/* Tailwind v4: class-based dark mode (toggled by adding .dark to <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  /* Deep navy surfaces used in dark mode. */
+  --navy-950: #0b1220;
+  --navy-900: #111c33;
+  --navy-800: #1a2a47;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  /* Bengali-capable font stack: Bangla text must never fall back to a
+     Latin-only font. */
+  --font-sans: var(--font-geist-sans), "Noto Sans Bengali", "Hind Siliguri",
+    "SolaimanLipi", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b1220;
+    --foreground: #e2e8f0;
   }
+}
+
+html {
+  font-size: 16px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+/* Visible focus states everywhere (PRD accessibility rule). */
+:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
