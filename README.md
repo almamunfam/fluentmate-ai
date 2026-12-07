@@ -6,8 +6,8 @@ beginner (A1) to proficient (C2), with Bangla explanations.
 Tagline: **Learn English. Speak Confidently. Grow Every Day.**
 
 Status: **Phase 02 foundation + Phase 03 UI (mock data only) complete and
-accepted. Phase 04 Stage S-01 PASS (2026-12-07).** No tables exist yet;
-Stage S-02 awaits separate Product Owner authorisation.
+accepted. Phase 04 Stage S-01 PASS (2026-12-07). Stage S-02 in progress
+— migration files created, execution pending.** No tables exist yet.
 The approved **Phase 01 PRD v1.5.2** and the **Phase 04 Implementation
 Blueprint v1.2** are the sources of truth for the product.
 
@@ -95,6 +95,54 @@ Evidence:
   T-10 (pg_cron job test) PASS.
 - **Not done in S-01:** no tables, no RLS, no auth wiring, no Stage S-02
   work. Stage S-02 starts only on separate Product Owner authorisation.
+
+### Phase 04 — Stage S-02 (in progress — migration files created, execution pending)
+
+Reference/config tables + seeds (M0–M1). Blueprint v1.2, Stage S-02.
+
+- **Files:** `supabase/migrations/20261207065929_extensions.sql` (M0:
+  pgcrypto, pg_cron, `set_updated_at()` helper) and
+  `supabase/migrations/20261207065931_reference_config.sql` (M1:
+  `learning_levels`, `subscription_plans`, `usage_limits`,
+  `model_pricing` + seeds, RLS on every table).
+- **Seeds:** levels A1–C2 (titles/descriptions from the accepted Phase 03
+  UI); plans free/Premium; `model_pricing` exactly one approved
+  unconfigured row (`unconfigured` / `v0-unconfigured`, all prices 0 —
+  0 means "not configured", never a provider price). `usage_limits` has
+  NO seed rows — initial limit values are OQ-5, due before Stage S-06;
+  no limit value is invented.
+- **pg_net:** NOT enabled in M0 — intentionally kept disabled per the
+  Product Owner's decision (2026-12-07) until the HTTP worker path needs
+  it (Stage S-10 / OQ-7).
+- **Status:** migration files are written and statically validated
+  (PostgreSQL syntax + §3 contract checklist, 49/49 checks PASS). They
+  are NOT yet applied to the database. The Product Owner applies them —
+  see "Stage S-02: Product Owner steps" below — and reports the result.
+  Until then, no tables exist yet.
+- **Not done in S-02:** no S-03 work. Stage S-03 starts only on separate
+  Product Owner authorisation.
+
+#### Stage S-02: Product Owner steps (run on your own Windows PC)
+
+Preferred — Supabase CLI (already linked in Stage S-01). In the repo
+folder, after pulling the latest `main`:
+
+1. `git pull` (get the two new migration files).
+2. `npx -y supabase@latest db push` — enter the database password when
+   prompted. Expected: both migrations apply in order (M0, then M1).
+   Verify with `npx -y supabase@latest migration list`.
+3. Or, if the CLI cannot be used: Supabase dashboard → SQL Editor →
+   run the contents of `20261207065929_extensions.sql` first, then
+   `20261207065931_reference_config.sql`, in that order.
+4. Verify the seeds (SQL Editor):
+   `SELECT code, title FROM learning_levels ORDER BY sort_order;`
+   (expect 6 rows A1–C2),
+   `SELECT code, title FROM subscription_plans;` (expect free, premium),
+   `SELECT provider, model, pricing_version FROM model_pricing;`
+   (expect exactly one row: unconfigured / v0-unconfigured),
+   `SELECT count(*) FROM usage_limits;` (expect 0 — OQ-5 is due at Stage S-06).
+5. Report the results. Stage S-02 becomes PASS once the migrations are
+   applied and the seed checks match.
 
 ## Project structure
 
@@ -198,9 +246,9 @@ npm start
 
 - Real login / registration and auth flows — Phase 04 Stage S-03
   (screens exist, the backend does not)
-- Database tables — the 26 tables from PRD v1.5.2 — Phase 04 Stage S-02
-  (Stage S-01 only links the project and proves the migration pipeline;
-  no tables exist yet)
+- Database tables — the 26 tables from PRD v1.5.2 — Phase 04 Stages S-02,
+  S-04–S-06 (S-02 migration files created, not yet applied; no tables
+  exist yet)
 - Gemini AI integration and the real AI Speaking Partner — Phase 05
 - Real course content, vocabulary data, quizzes and pronunciation
   scoring — Phase 06 (UI exists, real data does not)
