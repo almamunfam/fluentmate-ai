@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ThemeToggle from "./ThemeToggle";
 
 /** The 8 student navigation items from the PRD (Section 10). */
 export const NAV_ITEMS = [
@@ -60,21 +59,9 @@ export default function AppNav() {
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <header className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3 md:hidden dark:border-slate-800 dark:bg-[#0b1220]">
-        <Link href="/dashboard" className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-          FluentMate AI
-        </Link>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/speaking"
-            className="rounded-full bg-emerald-600 px-3 py-2 text-sm font-semibold text-white"
-          >
-            Speak now
-          </Link>
-          <ThemeToggle />
-        </div>
-      </header>
+      {/* The mobile top bar lives in app/(app)/layout.tsx inside the content
+          column — as a flex item of the outer row it pushed the content
+          off-screen on phones. */}
 
       {/* Mobile bottom bar */}
       <nav
