@@ -7,8 +7,9 @@ Tagline: **Learn English. Speak Confidently. Grow Every Day.**
 
 Status: **Phase 02 foundation + Phase 03 UI (mock data only) complete and
 accepted. Phase 04 Stage S-01 PASS (2026-12-07). Stage S-02 PASS
-(2026-12-07). Stage S-03 planning only — implementation awaits
-separate authorisation.** 4 of 26 tables exist (S-02).
+(2026-12-07). Stage S-03 final plan ready 2026-12-07 (OQ-4 resolved:
+email-only) — implementation awaits separate authorisation.**
+4 of 26 tables exist (S-02).
 The approved **Phase 01 PRD v1.5.2** and the **Phase 04 Implementation
 Blueprint v1.2** are the sources of truth for the product.
 
@@ -139,6 +140,35 @@ Evidence (verified 2026-12-07, SQL Editor):
   T-01 (4 tables) PASS on live evidence; T-02 (migration execution) PASS.
 - **Not done in S-02:** no S-03 work. Stage S-03 starts only on separate
   Product Owner authorisation.
+
+### Phase 04 — Stage S-03 (planning only — final plan ready 2026-12-07)
+
+Identity + auth (M2): profiles, user_roles, subscriptions, signup trigger,
+role guard, middleware, auth screens wired, password reset. Blueprint v1.2,
+Stage S-03. Implementation has NOT started — it needs separate Product
+Owner authorisation.
+
+Product Owner decisions (2026-12-07, planning only):
+- **OQ-4 — RESOLVED: email + password only for S-03.** Google login is
+  deferred to a future phase. No Google OAuth in S-03.
+- **Profile API excluded from S-03:** no `GET/PATCH /api/profile`.
+  Do not add these endpoints unless explicitly required by the approved
+  PRD. Consequence: the T-04 profile-update-rules check is tested by a
+  direct RLS test (an authenticated client UPDATE on
+  `profiles.current_level` must fail), not through an API endpoint;
+  in-app profile editing stays mock until a later stage adds the
+  endpoint with PO approval.
+- **Generated Supabase types deferred to S-06**, after the schema is
+  sufficiently stable. S-03 uses hand-written row types colocated with
+  the auth helpers (explicit interfaces, no `any`); `types/database.ts`
+  stays as the placeholder until S-06.
+- **R-07 (role-guard trigger mechanism):** reviewed in the S-03 review
+  report — proposed implementation, fallback, risks and required evidence
+  are documented there; the approved architecture and fallback are NOT
+  changed. The guard's exact behaviour is proven by the live T-04/T-05
+  tests, not assumed.
+- Full plan: the S-03 review report prepared for the Product Owner
+  (2026-12-07).
 
 ## Project structure
 
