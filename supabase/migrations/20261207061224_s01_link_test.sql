@@ -1,0 +1,10 @@
+-- FluentMate AI — Phase 04, Stage S-01 link-test migration.
+--
+-- Purpose: prove the Supabase CLI link + `supabase db push` pipeline works
+-- against the real project before any schema migration (M0–M10) is applied.
+--
+-- This file contains NO statements: it creates no tables, alters nothing,
+-- and registers only its own entry in the migration history.
+--
+-- Executed by the Product Owner on his own PC (see README, Phase 04 S-01).
+-- Blueprint ref: §11 Stage S-01 exit check (T-02, partial).
