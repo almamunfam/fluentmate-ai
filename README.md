@@ -6,8 +6,8 @@ beginner (A1) to proficient (C2), with Bangla explanations.
 Tagline: **Learn English. Speak Confidently. Grow Every Day.**
 
 Status: **Phase 02 foundation + Phase 03 UI (mock data only) complete and
-accepted. Phase 04 Stage S-01 in progress** (Supabase project linked;
-no tables exist yet).
+accepted. Phase 04 Stage S-01 PASS (2026-12-07).** No tables exist yet;
+Stage S-02 awaits separate Product Owner authorisation.
 The approved **Phase 01 PRD v1.5.2** and the **Phase 04 Implementation
 Blueprint v1.2** are the sources of truth for the product.
 
@@ -64,59 +64,37 @@ Auth screens show a "Demo only — authentication arrives in Phase 04"
 message when submitted. Tutor replies and grammar corrections are
 pre-written mock content from `lib/mock-data.ts` — no AI is involved.
 
-### Phase 04 — Stage S-01 (in progress)
+### Phase 04 — Stage S-01 (PASS — 2026-12-07)
 
 Supabase project + environment + CLI link. Blueprint v1.2, Stage S-01.
+Declared PASS by the Product Owner on 2026-12-07.
 
+Evidence:
 - **Project:** `fluentmate-ai` (ref `pumazegewkmmbiawjicy`), region
   Singapore (`ap-southeast-1`), Free plan, status Healthy, project URL
   `https://pumazegewkmmbiawjicy.supabase.co`.
-- **Files:** `supabase/config.toml` (project link) and one empty
-  link-test migration
-  (`supabase/migrations/20261207061224_s01_link_test.sql`, no statements).
-  No schema migration (M0–M10) exists yet — those arrive in Stage S-02.
-- **Environment:** `.env.example` now lists `CRON_SECRET` (server-only,
+- **CLI:** Supabase CLI login PASS; project link PASS
+  (`supabase link --project-ref pumazegewkmmbiawjicy`).
+- **Test migration:** `supabase/migrations/20261207061224_s01_link_test.sql`
+  (no statements) present locally and remotely; `supabase db push` PASS.
+- **pg_cron:** ENABLED (version 1.6.4, schema `pg_catalog`, USED BY
+  "Supabase Cron"). Test job `s01-test-job` (jobid 1) fired three times,
+  all status `succeeded` (12:40, 12:41, 12:42 +06). Cleanup verified:
+  `cron.unschedule('s01-test-job')` returned true and the verification
+  query on `cron.job` returned 0 rows.
+- **pg_net:** intentionally DISABLED (version 0.19.5 available, not installed).
+- **Environment:** `.env.example` lists `CRON_SECRET` (server-only,
   placeholder only). `GEMINI_MODEL` is intentionally absent in Phase 04.
   `.env.local` is filled by the Product Owner on his own machine only
-  (URL + publishable key + service-role key + a `CRON_SECRET` he generates
-  himself) and is never committed.
-- **pg_cron / pg_net:** both are AVAILABLE on the project (pg_cron 1.6.4,
-  pg_net 0.19.5) but DISABLED / not installed. Enabling them and proving
-  a test job fires is a Product Owner step in the Supabase dashboard —
-  see "Stage S-01: Product Owner steps" below. They are **not** claimed
-  as verified until a test job actually fires.
+  and is never committed. No secret was committed to GitHub.
+- **Files:** `supabase/config.toml` (project link), the link-test
+  migration above, `.env.example` and this README. No schema migration
+  (M0–M10) exists yet — those arrive in Stage S-02.
+- **Tests:** T-16 (TypeScript / ESLint / production build) PASS;
+  T-18 (secret audit) PASS; T-02 (migration execution) PASS;
+  T-10 (pg_cron job test) PASS.
 - **Not done in S-01:** no tables, no RLS, no auth wiring, no Stage S-02
   work. Stage S-02 starts only on separate Product Owner authorisation.
-
-#### Stage S-01: Product Owner steps (run on your own Windows PC)
-
-These steps need your Supabase access token and database password —
-both are yours alone and are never shared in chat or committed.
-
-1. **Database password:** Supabase dashboard → Database Settings →
-   Reset database password. Save the new password yourself — the
-   Supabase CLI asks for it when pushing migrations.
-2. **Access token:** dashboard → Account → Access Tokens → Generate
-   new token. Copy it for the next step.
-3. **Link the CLI** (in the repo folder, VS Code terminal):
-   `npx -y supabase@latest link --project-ref pumazegewkmmbiawjicy`
-   — paste the access token when prompted.
-4. **Push the link-test migration:**
-   `npx -y supabase@latest db push` — enter the database password
-   when prompted. Expected: the `s01_link_test` migration applies.
-   Verify with `npx -y supabase@latest migration list`.
-5. **Enable pg_cron and pg_net:** dashboard → Database → Extensions →
-   turn ON `pg_cron`, then turn ON `pg_net`.
-6. **Register a test job:** dashboard → SQL Editor → New query, run:
-   `SELECT cron.schedule('s01-test-job', '* * * * *', $$SELECT 1$$);`
-   Wait 1–2 minutes, then run:
-   `SELECT jobid, jobname, schedule, active FROM cron.job WHERE jobname = 's01-test-job';`
-   and check the run history:
-   `SELECT status, start_time FROM cron.job_run_details WHERE jobid = (SELECT jobid FROM cron.job WHERE jobname = 's01-test-job') ORDER BY start_time DESC LIMIT 5;`
-   A run with status `succeeded` proves pg_cron fires.
-7. **Clean up the test job:** `SELECT cron.unschedule('s01-test-job');`
-
-Until steps 4 and 6 succeed, Stage S-01 is PARTIAL, not PASS.
 
 ## Project structure
 
