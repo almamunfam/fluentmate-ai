@@ -1,0 +1,11 @@
+# FluentMate AI — Supabase CLI project config (Phase 04, Stage S-01)
+#
+# Created manually (equivalent to `supabase init` + `supabase link`).
+# `project_id` is the Supabase project reference — it is part of the public
+# project URL and is NOT a secret.
+#
+# The Product Owner links the CLI on his own PC (see README, Phase 04 S-01):
+#   supabase link --project-ref pumazegewkmmbiawjicy
+# That command needs his Supabase access token, which is never shared here.
+
+project_id = "pumazegewkmmbiawjicy"
