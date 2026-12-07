@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { MOCK_SPEAKING_SCENARIOS } from "@/lib/mock-data";
 import { Card, PageHeader, SampleDataNote } from "@/components/ui";
 import {
@@ -15,6 +15,11 @@ interface ChatMessage {
   role: "tutor" | "user";
   text: string;
   bangla?: string;
+}
+
+/** Browser capabilities never change during a session — no subscription needed. */
+function subscribeNoop(): () => void {
+  return () => {};
 }
 
 /**
@@ -40,8 +45,22 @@ export default function SpeakingPage() {
   const stopRef = useRef<(() => void) | null>(null);
   const idRef = useRef(1);
 
-  const speechSupported = isSpeechRecognitionSupported();
-  const ttsSupported = isSpeechSynthesisSupported();
+  // Browser capability checks must not run during the server render (no
+  // window there) or the first client render would differ from the server
+  // HTML and React would raise a hydration error. useSyncExternalStore
+  // gives the server snapshot (false) during SSR/hydration and the real
+  // browser value afterwards. First render (both sides) shows the text
+  // fallback; the mic button appears once the client value is read.
+  const speechSupported = useSyncExternalStore(
+    subscribeNoop,
+    isSpeechRecognitionSupported,
+    () => false,
+  );
+  const ttsSupported = useSyncExternalStore(
+    subscribeNoop,
+    isSpeechSynthesisSupported,
+    () => false,
+  );
 
   function tutorReply() {
     const reply = scenario.replies[0];
