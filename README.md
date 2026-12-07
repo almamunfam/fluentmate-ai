@@ -5,8 +5,9 @@ beginner (A1) to proficient (C2), with Bangla explanations.
 
 Tagline: **Learn English. Speak Confidently. Grow Every Day.**
 
-This repository is the Phase 02 project setup. The approved
-**Phase 01 PRD v1.5.2** is the single source of truth for the product.
+Status: **Phase 02 foundation + Phase 03 UI (mock data only) complete.**
+The approved **Phase 01 PRD v1.5.2** is the single source of truth for
+the product. Do not start Phase 04 until Phase 03 is explicitly approved.
 
 ## Tech stack
 
@@ -14,40 +15,99 @@ This repository is the Phase 02 project setup. The approved
 - **TypeScript** (strict mode)
 - **Tailwind CSS 4.3.3**
 - **Supabase** — Auth + PostgreSQL (`@supabase/supabase-js` 2.120.0,
-  `@supabase/ssr` 0.12.7)
+  `@supabase/ssr` 0.12.7) — client configuration only, no live connection
 - **ESLint** (`eslint-config-next`)
+
+## What is implemented
+
+### Phase 02 — Project foundation (done)
+
+- Next.js + TypeScript + Tailwind CSS project
+- App Router, Supabase browser/server client configuration (no credentials
+  committed), folder structure, `.env.example`, `.gitignore`
+
+### Phase 03 — UI only, mock data only (done)
+
+Every screen from the PRD exists as a working UI, with hard-coded sample
+data in `lib/mock-data.ts`. Figures are labelled **"Sample data"** in the
+UI. Nothing in Phase 03 logs anyone in, calls Supabase or Gemini, writes
+to a database, or enforces a quota.
+
+Implemented routes (18):
+
+| Route | Screen |
+| --- | --- |
+| `/` | Landing page — tagline, how it works, A1–C2 levels, Free vs Premium |
+| `/auth/login` | Login screen (demo only) |
+| `/auth/register` | Registration screen (demo only) |
+| `/auth/forgot-password` | Forgot-password screen (demo only) |
+| `/onboarding` | Level picker (A1–C2) + mock placement test |
+| `/dashboard` | Welcome, daily goal, streak, practice time, grammar, vocabulary |
+| `/speaking` | Speaking UI — scenarios, mic control, transcript, mock tutor replies |
+| `/grammar` | Sentence input, 6-part correction, history with error-type filter |
+| `/vocabulary` | Daily words, Bangla meaning, favourites, revision list |
+| `/courses` | Course categories and starter lessons |
+| `/courses/[slug]` | Lesson detail — objective, Bangla explanation, practice, quiz |
+| `/pronunciation` | Listen, record, transcript comparison (not phoneme scoring) |
+| `/progress` | Streak calendar, error-type trend, vocabulary growth, report |
+| `/settings` | Profile, level, goals, theme, voice/text preferences |
+| `/admin` | Admin UI (mock only) — overview, users, courses, plans, activity |
+
+Shared app shell: sidebar on desktop, bottom bar on mobile, the 8 student
+navigation items from the PRD, AI Speaking one tap away from anywhere,
+and a working light / dark theme toggle (dark is the default; the choice
+is stored only in the browser's localStorage).
+
+Auth screens show a "Demo only — authentication arrives in Phase 04"
+message when submitted. Tutor replies and grammar corrections are
+pre-written mock content from `lib/mock-data.ts` — no AI is involved.
 
 ## Project structure
 
 ```
 fluentmate-ai/
-├── app/                  # App Router pages (Phase 02 placeholder landing page)
-├── components/           # Shared UI components (empty in Phase 02)
+├── app/
+│   ├── page.tsx              # Landing page
+│   ├── auth/                 # login, register, forgot-password (UI only)
+│   ├── onboarding/           # Level picker + placement test (UI only)
+│   └── (app)/                # App shell + student/admin screens
+│       ├── layout.tsx        # Sidebar / bottom bar / top bar shell
+│       ├── dashboard/ speaking/ grammar/ vocabulary/
+│       ├── courses/ courses/[slug]/  # Lessons + quiz
+│       ├── pronunciation/ progress/ settings/ admin/
+├── components/               # ThemeToggle, AppNav, ui, LessonQuiz
 ├── lib/
-│   ├── ai/               # Placeholder only — Gemini integration is Phase 05
-│   ├── voice/            # Placeholder only — voice provider interface, Phase 05
-│   ├── supabase/         # Browser + server Supabase clients
-│   └── limits/           # Placeholder only — Free/Premium limits, later phase
-├── types/                # Shared types (database types arrive in Phase 04)
-├── supabase/             # Empty in Phase 02 — no migrations yet
-├── .env.example          # Placeholder env vars (copy to .env.local)
-└── public/               # Static assets
+│   ├── mock-data.ts          # ALL sample data for Phase 03 (labelled)
+│   ├── ai/                   # Placeholder only — Gemini is Phase 05
+│   ├── voice/                # Browser speech helpers + voice interface
+│   ├── supabase/             # Browser + server Supabase clients
+│   └── limits/               # Placeholder only — Free/Premium limits
+├── types/                    # Shared types (database types arrive in Phase 04)
+├── supabase/                 # No migrations yet — schema is Phase 04
+├── .env.example              # Placeholder env vars (copy to .env.local)
+└── public/                   # Static assets
 ```
 
-## Setup (Windows + VS Code)
+## Setup and run
 
 ### 1. Prerequisites
 
 - Node.js v24 (LTS) and npm
-- A Supabase project (only needed for the connection test, not for
-  building or running the placeholder page)
+- No Supabase project, API key, or account is needed to run Phase 03 —
+  the app runs entirely on mock data.
 
 ### 2. Install dependencies
 
-In VS Code, open the integrated terminal and run:
+Windows (PowerShell in VS Code):
 
 ```powershell
 npm.cmd install
+```
+
+Linux / macOS:
+
+```bash
+npm install
 ```
 
 > Note for PowerShell users: if `npm install` fails with an execution
@@ -56,78 +116,53 @@ npm.cmd install
 > The same applies to every `npm` command below — prefix with `npm.cmd`
 > in PowerShell.
 
-### 3. Environment variables
+### 3. Environment variables (optional in Phase 03)
 
 ```powershell
 copy .env.example .env.local
 ```
 
-Then edit `.env.local` and fill in your own Supabase values:
+`.env.local` is not needed to run the app yet — no screen calls Supabase
+in Phase 03. It will be needed from Phase 04 (Supabase URL + anon key)
+and Phase 05 (Gemini key, server-only).
 
-- `NEXT_PUBLIC_SUPABASE_URL` — your Supabase project URL
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — your Supabase publishable (anon) key
-
-Leave `SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_API_KEY` empty for now —
-they are server-only and not needed until Phase 04 / Phase 05.
-
-**Never commit `.env.local`.** It is excluded by `.gitignore`.
+**Never commit `.env.local`.** It is excluded by `.gitignore`. The
+service-role key must **never** appear in browser code.
 
 ### 4. Run the development server
+
+Windows:
 
 ```powershell
 npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Linux / macOS:
 
-### 5. Production build
-
-```powershell
-npm.cmd run build
-npm.cmd start
+```bash
+npm run dev
 ```
 
-## Supabase connection
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Phase 02 prepares the Supabase client configuration only
-(`lib/supabase/client.ts` for the browser, `lib/supabase/server.ts`
-for the server). No Supabase project is connected by default.
+### 5. Checks and production build
 
-To verify the connection, fill in `.env.local` with your project URL and
-anon key, then run the app — the placeholder page does not call Supabase
-yet, so a real connection test is a Phase 04 verification item.
-
-The service-role key must **never** appear in browser code.
-
-## Phase 02 scope — what is done
-
-- Next.js + TypeScript + Tailwind CSS project foundation
-- App Router with a minimal placeholder landing page
-- Supabase browser/server client configuration (no credentials committed)
-- Folder structure for `app/`, `components/`, `lib/ai/`, `lib/voice/`,
-  `lib/supabase/`, `lib/limits/`, `types/`, `supabase/`
-- `.env.example`, `.gitignore`, and this README
-
-## Phase 03 scope — UI only, mock data only
-
-Phase 03 adds every screen from the PRD as UI only, with hard-coded mock
-data in `lib/mock-data.ts` (labelled "Sample data" in the UI):
-
-- Landing page, auth screens, onboarding (level picker + placement test)
-- Dashboard, AI Speaking UI, Grammar, Vocabulary, Courses + lessons,
-  Pronunciation, Progress, Settings
-- Admin UI (mock only), light / dark theme toggle, mobile bottom bar
-
-Nothing in Phase 03 logs anyone in, calls Supabase or Gemini, writes to a
-database, or enforces a quota. Auth screens show a "Demo only" message.
-Tutor replies and grammar corrections are pre-written mock content.
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+npm start
+```
 
 ## What is NOT built yet
 
-- Login / registration and auth flows (Phase 04)
-- Database tables / migrations — the 26 tables from PRD v1.5.2 (Phase 04)
-- Gemini AI integration and AI Speaking Partner (Phase 05)
-- Courses, vocabulary, quizzes, pronunciation (Phase 06, real data)
-- Free/Premium quota and billing logic (Phase 07)
+- Real login / registration and auth flows — Phase 04 (screens exist,
+  the backend does not)
+- Database tables / migrations — the 26 tables from PRD v1.5.2 — Phase 04
+- Gemini AI integration and the real AI Speaking Partner — Phase 05
+- Real course content, vocabulary data, quizzes and pronunciation
+  scoring — Phase 06 (UI exists, real data does not)
+- Free/Premium quota and billing logic — Phase 07
+- Production deployment and full security testing — Phase 08
 
 Do not start Phase 04 until Phase 03 is explicitly approved.
